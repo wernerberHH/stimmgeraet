@@ -58,6 +58,9 @@ main{flex:1;width:100%;max-width:480px;margin:0 auto;padding:16px;display:flex;f
 .status.ok .sym{color:var(--ok)}
 .status.low .sym,.status.high .sym{color:var(--warn)}
 .gauge.idle .note,.gauge.idle .meta{opacity:.45}
+.diag{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:2px}
+.diag[hidden]{display:none}
+.switch{width:22px;height:22px;accent-color:var(--primary);cursor:pointer;margin:0}
 .gauge.intune{box-shadow:inset 0 0 0 2px var(--ok)}
 
 /* Strings */
@@ -148,6 +151,7 @@ footer svg path{fill:var(--logo)}
     <div class="readout">
       <div class="note" id="note">–</div>
       <div class="meta"><span id="cents">&nbsp;</span><span id="hz">&nbsp;</span></div>
+      <div class="diag" id="diag" hidden>Pegel – · Schwelle – · Sicherheit –</div>
       <div class="status" id="status"><span class="sym" id="statusSym">♪</span><span id="statusText">Saite anschlagen</span></div>
     </div>
   </div>
@@ -164,7 +168,7 @@ footer svg path{fill:var(--logo)}
 
 <footer>
   <svg viewBox="497 435 59 55" aria-hidden="true"><path d="M 509.99 456.59 L 498.80 456.59 L 516.78 488.15 L 522.44 478.44 L 525.19 473.71 L 519.74 473.71 L 509.99 456.59"/><path d="M 554.14 456.59 L 531.93 456.59 L 541.76 473.71 L 538.35 473.71 L 516.96 436.46 L 505.78 436.46 L 535.63 488.52 L 554.18 456.68 L 554.14 456.59"/></svg>
-  <span>Stimmgerät v0.4.0</span>
+  <span>Stimmgerät v0.4.1</span>
 </footer>
 
 <div class="overlay" id="settings">
@@ -176,6 +180,8 @@ footer svg path{fill:var(--logo)}
       <div class="seg" id="segMode"><button data-v="guitar">Gitarre</button><button data-v="chromatic">Chromatisch</button></div></div>
     <div class="field"><span>Notennamen</span>
       <div class="seg" id="segNames"><button data-v="de">deutsch (H)</button><button data-v="intl">international (B)</button></div></div>
+    <div class="field"><label for="diagSwitch">Messwerte anzeigen</label>
+      <input type="checkbox" role="switch" class="switch" id="diagSwitch"></div>
     <h3>Eigene Stimmungen</h3>
     <div class="custom">
       <div id="customList"></div>
@@ -195,6 +201,7 @@ footer svg path{fill:var(--logo)}
     <p><b>Eigene Stimmungen</b> für andere Saiteninstrumente (Ukulele, Bass, 7-Saiter …) legst du in den Einstellungen an: „Neue Stimmung“ startet als Kopie der gewählten, dann Name, 3 bis 8 Saiten und je Saite den Ton wählen. Sie werden nur in diesem Browser gespeichert.</p>
     <p><b>Teilen:</b> „Teilen“ bei einer eigenen Stimmung erzeugt einen Link. Wer ihn öffnet, wird gefragt, ob die Stimmung übernommen werden soll.</p>
     <p><b>Tipps:</b> Ruhige Umgebung, Handy nah an den Schallkörper bzw. den Verstärker, Saite kräftig anschlagen und ausklingen lassen. Immer von unten an den Ton heranstimmen.</p>
+    <p><b>Leise Mikrofone:</b> Das Stimmgerät misst in den ersten Sekunden das Grundrauschen und passt sich leisen Mikrofonen (z. B. am iPad) an. Erkennt es eine Saite trotzdem nicht, hilft „Messwerte anzeigen“ (Einstellungen) bei der Fehlersuche: Pegel, Schwelle und Erkennungssicherheit.</p>
     <p><b>Ohne Netz:</b> Lege das Stimmgerät mit Teilen → „Zum Home-Bildschirm“ ab und öffne es einmal über das Symbol, solange du zu Hause oder im VPN bist. Danach startet es auch ohne Verbindung; neue Versionen kommen beim nächsten Start mit Verbindung.</p>
     <p>Datenschutz: Der Ton wird ausschließlich auf diesem Gerät ausgewertet.</p>
     <div style="text-align:right"><button class="btn primary" data-close>Schließen</button></div>
@@ -228,7 +235,8 @@ footer svg path{fill:var(--logo)}
 
 <script>
 // Pitch detection core (McLeod Pitch Method, NSDF + parabolic interpolation)
-// plus the pure helpers of custom tunings (limits, check, share link format).
+// plus the pure helpers of custom tunings (limits, check, share link format)
+// and of the adaptive level gate (noise floor -> RMS threshold).
 // Kept dependency-free so it can be inlined into the page and tested in Node.
 
 /**
@@ -374,6 +382,46 @@ function detectionRange(midis, a4) {
   ];
 }
 
+/** Lowest and highest RMS threshold of the level gate (GATE_MAX = former fixed value). */
+const GATE_MIN = 0.0003;
+const GATE_MAX = 0.003;
+/** Threshold = GATE_FACTOR x noise floor (then limited to [GATE_MIN, GATE_MAX]). */
+const GATE_FACTOR = 4;
+/** Noise floor at start: the threshold starts at exactly GATE_MAX. */
+const NOISE_START = GATE_MAX / GATE_FACTOR;
+/** Falling: the floor closes this share of the gap to a quieter window, per window. */
+const NOISE_FALL = 0.5;
+/** Rising: at most this factor per window (about x1.6 per second at 40 ms). */
+const NOISE_RISE = 1.02;
+
+/**
+ * Next noise floor after one analysis window. The floor follows quieter
+ * windows quickly and louder ones only slowly; windows with a clear tone
+ * (clarity >= MIN_CLARITY) never raise it. Kept within the range that maps to
+ * [GATE_MIN, GATE_MAX], so a short loud noise cannot lock the gate for long
+ * and digital silence cannot stop it from rising again.
+ * @param {number} floor     previous noise floor (start: NOISE_START)
+ * @param {number} rms       RMS of the current window
+ * @param {boolean} clear    the window contains a clear tone
+ * @returns {number}         new noise floor
+ */
+function nextNoiseFloor(floor, rms, clear) {
+  const lo = GATE_MIN / GATE_FACTOR, hi = GATE_MAX / GATE_FACTOR;
+  if (!Number.isFinite(floor)) floor = NOISE_START;
+  let next = floor;
+  if (Number.isFinite(rms) && rms >= 0) {
+    if (rms < floor) next = floor + (rms - floor) * NOISE_FALL;
+    else if (!clear) next = Math.min(rms, floor * NOISE_RISE);
+  }
+  return Math.min(hi, Math.max(lo, next));
+}
+
+/** RMS threshold of the level gate for a noise floor, within [GATE_MIN, GATE_MAX]. */
+function gateThreshold(floor) {
+  if (!Number.isFinite(floor)) return GATE_MAX;
+  return Math.min(GATE_MAX, Math.max(GATE_MIN, floor * GATE_FACTOR));
+}
+
 /** Limits of custom tunings: strings, notes (C1-C6 as MIDI), name length. */
 const TUNING_LIMITS = { minStrings: 3, maxStrings: 8, minMidi: 24, maxMidi: 84, maxName: 40 };
 
@@ -419,7 +467,8 @@ function decodeTuning(value) {
 
 if (typeof module !== 'undefined') {
   module.exports = { detectPitch, downsample2, midiToFreq, centsOff, pluckString,
-    detectionRange, TUNING_LIMITS, checkTuning, encodeTuning, decodeTuning };
+    detectionRange, TUNING_LIMITS, checkTuning, encodeTuning, decodeTuning,
+    GATE_MIN, GATE_MAX, GATE_FACTOR, NOISE_START, nextNoiseFloor, gateThreshold };
 }
 
 </script>
@@ -431,7 +480,7 @@ if (typeof module !== 'undefined') {
 const IN_TUNE_CENTS = 3;           // green zone
 const DONE_HOLD_MS = 600;          // how long a string must stay in tune for the check mark
 const MIN_CLARITY = 0.85;          // NSDF peak threshold; noise stays far below
-const MIN_RMS = 0.003;             // below this we treat the input as silence
+// Level gate: windows below gateThreshold(noiseFloor) count as silence (core.js).
 const HOLD_MS = 1800;              // keep the last reading visible after the note decays
 const ANALYSE_EVERY_MS = 40;       // ~25 analyses per second
 
@@ -487,6 +536,7 @@ const state = {
   mode: store.get('mode', 'guitar'),
   names: store.get('names', 'de'),
   theme: store.get('theme', null),     // null = follow OS
+  diag: store.get('diag', false) === true, // show level, threshold and clarity
   manual: -1,                          // manually selected string index, -1 = auto
   current: -1,                         // string the needle refers to
   done: new Set(),
@@ -616,11 +666,14 @@ function syncSettings() {
   $('a4Val').textContent = state.a4 + ' Hz';
   document.querySelectorAll('#segMode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === state.mode));
   document.querySelectorAll('#segNames button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === state.names));
+  $('diagSwitch').checked = state.diag;
+  $('diag').hidden = !state.diag;
 }
 function setA4(v) { state.a4 = Math.min(450, Math.max(430, v)); store.set('a4', state.a4); syncSettings(); }
 $('a4Down').onclick = () => setA4(state.a4 - 1);
 $('a4Up').onclick = () => setA4(state.a4 + 1);
 $('segMode').onclick = e => { const v = e.target.dataset?.v; if (!v) return; state.mode = v; store.set('mode', v); syncSettings(); renderMode(); };
+$('diagSwitch').onchange = e => { state.diag = e.target.checked; store.set('diag', state.diag); syncSettings(); };
 $('segNames').onclick = e => { const v = e.target.dataset?.v; if (!v) return; state.names = v; store.set('names', v); syncSettings(); renderTunings(); renderStrings(); };
 
 // ---------------------------------------------------------------------------
@@ -756,6 +809,7 @@ window.addEventListener('hashchange', checkLink);
 let ctx = null, analyser = null, raw = null, work = null, workRate = 0, timer = 0;
 let stream = null, source = null;
 let muteUntil = 0, lastSignal = 0, inTuneSince = 0, toneBusy = false;
+let noiseFloor = NOISE_START;      // adaptive level gate, not stored: starts anew with every page load
 const history = [];
 // Test hook (end-to-end tests): how often the microphone was opened, tones played.
 const probe = window.__stimmgeraet = { micOpens: 0, tones: 0 };
@@ -835,7 +889,11 @@ function analyse() {
   decimate();
   const [minHz, maxHz] = state.mode === 'chromatic' ? [50, 1100] : detectionRange(tuning().m, state.a4);
   const r = detectPitch(work, workRate, minHz, maxHz);
-  if (r.rms > MIN_RMS && r.clarity >= MIN_CLARITY && r.freq > 0) {
+  const gate = gateThreshold(noiseFloor);
+  const clear = r.clarity >= MIN_CLARITY;
+  noiseFloor = nextNoiseFloor(noiseFloor, r.rms, clear);
+  if (state.diag) $('diag').textContent = `Pegel ${fmt(r.rms, 4)} · Schwelle ${fmt(gate, 4)} · Sicherheit ${fmt(r.clarity, 2)}`;
+  if (r.rms > gate && clear && r.freq > 0) {
     // Median of recent readings; reset on a jump of more than a semitone.
     if (history.length && Math.abs(centsOff(r.freq, history[history.length - 1])) > 100) history.length = 0;
     history.push(r.freq); if (history.length > 5) history.shift();

@@ -6,6 +6,7 @@ Nutzbar unter **https://stimmgeraet.werner.hamburg** (auf dem Handy „Zum Home-
 *Guitar tuner as a web app – runs entirely in the browser, no server, no account.*
 
 - Mikrofon wird nur lokal im Browser ausgewertet, es wird nichts übertragen oder gespeichert.
+- Passt sich leisen Mikrofonen an (z. B. iPad); in den Einstellungen lassen sich Messwerte einblenden.
 - Stimmungen: Standard, Drop D, Drop C♯, Drop C, Drop H, Double Drop D, Open E, Open C u. a.
 - Referenzton (Saitenklang) zum Mitstimmen.
 - Eigene Stimmungen für andere Saiteninstrumente (3–8 Saiten, C1–C6, z. B. Ukulele oder Kontrabass) anlegen und per Link teilen; gespeichert nur im eigenen Browser.
