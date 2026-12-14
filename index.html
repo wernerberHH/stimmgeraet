@@ -62,6 +62,7 @@ main{flex:1;width:100%;max-width:480px;margin:0 auto;padding:16px;display:flex;f
 
 /* Strings */
 .strings{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.strings.many{gap:4px}
 .str{position:relative;padding:10px 0 8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);cursor:pointer;text-align:center}
 .str b{display:block;font-family:Figtree;font-weight:700;font-size:20px;line-height:1.2}
 .str small{font-family:Figtree;font-weight:300;font-size:11px;color:var(--muted)}
@@ -94,6 +95,21 @@ main{flex:1;width:100%;max-width:480px;margin:0 auto;padding:16px;display:flex;f
 .start p{margin:0;max-width:340px;color:var(--text-2)}
 .err{color:var(--text);background:var(--surface);border:1px solid var(--border);border-left:4px solid #D03B3B;border-radius:8px;padding:10px 12px;text-align:left;max-width:360px;display:none}
 .err.show{display:block}
+
+/* Custom tunings: list in the settings, editor, import question, toast */
+.overlay.top{z-index:30}
+.sheet h3{margin:16px 0 8px;font-size:16px}
+.custom{display:flex;flex-direction:column;gap:8px}
+.citem{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--border)}
+.citem .lbl{flex:1;min-width:0;overflow-wrap:anywhere}
+.citem .btn{padding:6px 10px;font-size:13px}
+.cempty{color:var(--muted);font-size:13px;margin:0}
+.ed input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit;font-weight:600}
+.ed select{padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);font-weight:600;min-width:96px}
+.edrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0}
+.hint{color:var(--text-2);font-size:13px;min-height:20px;margin:4px 0 0}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--primary);color:var(--on-primary);padding:10px 16px;border-radius:8px;font-weight:600;z-index:40;max-width:calc(100% - 32px);display:none}
+.toast.show{display:block}
 
 footer{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;color:var(--muted);font-family:Figtree;font-weight:300;font-size:12px}
 footer svg{height:16px;width:auto}
@@ -148,7 +164,7 @@ footer svg path{fill:var(--logo)}
 
 <footer>
   <svg viewBox="497 435 59 55" aria-hidden="true"><path d="M 509.99 456.59 L 498.80 456.59 L 516.78 488.15 L 522.44 478.44 L 525.19 473.71 L 519.74 473.71 L 509.99 456.59"/><path d="M 554.14 456.59 L 531.93 456.59 L 541.76 473.71 L 538.35 473.71 L 516.96 436.46 L 505.78 436.46 L 535.63 488.52 L 554.18 456.68 L 554.14 456.59"/></svg>
-  <span>Stimmgerät v0.3.0</span>
+  <span>Stimmgerät v0.4.0</span>
 </footer>
 
 <div class="overlay" id="settings">
@@ -160,6 +176,11 @@ footer svg path{fill:var(--logo)}
       <div class="seg" id="segMode"><button data-v="guitar">Gitarre</button><button data-v="chromatic">Chromatisch</button></div></div>
     <div class="field"><span>Notennamen</span>
       <div class="seg" id="segNames"><button data-v="de">deutsch (H)</button><button data-v="intl">international (B)</button></div></div>
+    <h3>Eigene Stimmungen</h3>
+    <div class="custom">
+      <div id="customList"></div>
+      <div><button class="btn" id="customNew">+ Neue Stimmung</button></div>
+    </div>
     <div style="text-align:right;margin-top:12px"><button class="btn primary" data-close>Fertig</button></div>
   </div>
 </div>
@@ -171,6 +192,8 @@ footer svg path{fill:var(--logo)}
     <p><b>Zeiger links:</b> zu tief, Saite höher stimmen. <b>Zeiger rechts:</b> zu hoch, Saite tiefer stimmen. Im grünen Bereich (±3 Cent) ist die Saite gestimmt und bekommt ein Häkchen.</p>
     <p><b>♪ Ton</b> spielt den Zielton der gewählten Saite als gezupfte Saite – zum Stimmen nach Gehör. Solange er klingt, misst die Seite nicht.</p>
     <p><b>Chromatisch</b> (Einstellungen) zeigt jeden beliebigen Ton – für andere Instrumente.</p>
+    <p><b>Eigene Stimmungen</b> für andere Saiteninstrumente (Ukulele, Bass, 7-Saiter …) legst du in den Einstellungen an: „Neue Stimmung“ startet als Kopie der gewählten, dann Name, 3 bis 8 Saiten und je Saite den Ton wählen. Sie werden nur in diesem Browser gespeichert.</p>
+    <p><b>Teilen:</b> „Teilen“ bei einer eigenen Stimmung erzeugt einen Link. Wer ihn öffnet, wird gefragt, ob die Stimmung übernommen werden soll.</p>
     <p><b>Tipps:</b> Ruhige Umgebung, Handy nah an den Schallkörper bzw. den Verstärker, Saite kräftig anschlagen und ausklingen lassen. Immer von unten an den Ton heranstimmen.</p>
     <p><b>Ohne Netz:</b> Lege das Stimmgerät mit Teilen → „Zum Home-Bildschirm“ ab und öffne es einmal über das Symbol, solange du zu Hause oder im VPN bist. Danach startet es auch ohne Verbindung; neue Versionen kommen beim nächsten Start mit Verbindung.</p>
     <p>Datenschutz: Der Ton wird ausschließlich auf diesem Gerät ausgewertet.</p>
@@ -178,8 +201,34 @@ footer svg path{fill:var(--logo)}
   </div>
 </div>
 
+<div class="overlay top" id="editor">
+  <div class="sheet ed" role="dialog" aria-labelledby="edTitle">
+    <h2 id="edTitle">Neue Stimmung</h2>
+    <label for="edName" class="mode">Name</label>
+    <input id="edName" maxlength="40" autocomplete="off">
+    <div class="field"><span>Saiten</span>
+      <div class="stepper"><button class="iconbtn" id="edLess" aria-label="weniger Saiten">−</button><span id="edCount">6</span><button class="iconbtn" id="edMore" aria-label="mehr Saiten">+</button></div></div>
+    <div id="edStrings"></div>
+    <p class="hint" id="edHint"></p>
+    <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn" data-close>Abbrechen</button><button class="btn primary" id="edSave">Speichern</button></div>
+  </div>
+</div>
+
+<!-- Import question of a shared link: above the start screen, usable before the microphone starts -->
+<div class="overlay top" id="import">
+  <div class="sheet" role="dialog" aria-labelledby="impTitle">
+    <h2 id="impTitle">Stimmung übernehmen?</h2>
+    <p>Jemand hat dir diese Stimmung geschickt:</p>
+    <p><b id="impLabel"></b></p>
+    <div class="row" style="justify-content:flex-end"><button class="btn" id="impNo">Abbrechen</button><button class="btn primary" id="impYes">Übernehmen</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script>
-// Pitch detection core (McLeod Pitch Method, NSDF + parabolic interpolation).
+// Pitch detection core (McLeod Pitch Method, NSDF + parabolic interpolation)
+// plus the pure helpers of custom tunings (limits, check, share link format).
 // Kept dependency-free so it can be inlined into the page and tested in Node.
 
 /**
@@ -308,7 +357,70 @@ function pluckString(freq, sampleRate, seconds, seed = 12345) {
   return out;
 }
 
-if (typeof module !== 'undefined') module.exports = { detectPitch, downsample2, midiToFreq, centsOff, pluckString };
+/**
+ * Frequency range [minHz, maxHz] the detector searches for a tuning: from three
+ * semitones below its lowest note to four semitones above its highest note
+ * (lowest/highest over all notes, not first/last entry), but never narrower
+ * than 50-1100 Hz. For all built-in guitar tunings this is exactly 50-1100 Hz.
+ * @param {number[]} midis  MIDI notes of the tuning
+ * @param {number} a4       reference frequency of A4
+ * @returns {[number, number]}
+ */
+function detectionRange(midis, a4) {
+  const lo = Math.min(...midis), hi = Math.max(...midis);
+  return [
+    Math.min(50, midiToFreq(lo, a4) * Math.pow(2, -3 / 12)),
+    Math.max(1100, midiToFreq(hi, a4) * Math.pow(2, 4 / 12)),
+  ];
+}
+
+/** Limits of custom tunings: strings, notes (C1-C6 as MIDI), name length. */
+const TUNING_LIMITS = { minStrings: 3, maxStrings: 8, minMidi: 24, maxMidi: 84, maxName: 40 };
+
+/**
+ * Checks a custom tuning (from the editor, the storage or a link).
+ * The length limit applies to the name as given (characters = code points), so
+ * a link with a 41-character name is rejected even if trimming would shorten it;
+ * the stored name is trimmed and must not be empty. Notes need not be ascending
+ * (re-entrant ukulele).
+ * @param {unknown} name
+ * @param {unknown} m       MIDI notes, entry 0 = string with the highest number
+ * @returns {{name:string, m:number[]}|null}  normalized tuning or null if invalid
+ */
+function checkTuning(name, m) {
+  if (typeof name !== 'string' || !Array.isArray(m)) return null;
+  if (Array.from(name).length > TUNING_LIMITS.maxName) return null;
+  const n = name.trim();
+  if (!n) return null;
+  if (m.length < TUNING_LIMITS.minStrings || m.length > TUNING_LIMITS.maxStrings) return null;
+  if (!m.every(x => Number.isInteger(x) && x >= TUNING_LIMITS.minMidi && x <= TUNING_LIMITS.maxMidi)) return null;
+  return { name: n, m: m.slice() };
+}
+
+/**
+ * Share link value (the part after "#stimmung="): notes joined by "." then "-"
+ * then the URL-encoded name, e.g. "67.60.64.69-Ukulele". Also encodes ! ' ( ) *
+ * so that messengers do not cut the link.
+ */
+function encodeTuning(name, m) {
+  const enc = encodeURIComponent(name).replace(/[!'()*]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+  return m.join('.') + '-' + enc;
+}
+
+/** Reverse of encodeTuning; null if the value is malformed or the tuning invalid. */
+function decodeTuning(value) {
+  if (typeof value !== 'string') return null;
+  const cut = value.indexOf('-');
+  if (cut < 0 || !/^\d{1,3}(\.\d{1,3})*$/.test(value.slice(0, cut))) return null;
+  let name;
+  try { name = decodeURIComponent(value.slice(cut + 1)); } catch { return null; }
+  return checkTuning(name, value.slice(0, cut).split('.').map(Number));
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = { detectPitch, downsample2, midiToFreq, centsOff, pluckString,
+    detectionRange, TUNING_LIMITS, checkTuning, encodeTuning, decodeTuning };
+}
 
 </script>
 <script>
@@ -330,6 +442,7 @@ const SPELL = {
 };
 
 // Tunings: MIDI notes from lowest (6th) to highest (1st) string.
+// Custom tunings (state.custom) use the same order: entry 0 = string with the highest number.
 const TUNINGS = [
   { id:'std',    name:{de:'Standard', intl:'Standard'},                      sp:'n', m:[40,45,50,55,59,64] },
   { id:'dropd',  name:{de:'Drop D', intl:'Drop D'},                          sp:'n', m:[38,45,50,55,59,64] },
@@ -355,7 +468,20 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('stimmgeraet.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem('stimmgeraet.' + k, JSON.stringify(v)); } catch {} }
 };
+/** Custom tunings from storage; anything invalid is dropped silently. */
+function loadCustom() {
+  const list = store.get('custom.v1', []);
+  if (!Array.isArray(list)) return [];
+  const ids = new Set();
+  return list.flatMap(c => {
+    const t = c && checkTuning(c.name, c.m);
+    if (!t || typeof c.id !== 'string' || !c.id || ids.has(c.id)) return [];
+    ids.add(c.id);
+    return [{ id: c.id, name: t.name, m: t.m }];
+  });
+}
 const state = {
+  custom: loadCustom(),                // [{ id, name, m }], key stimmgeraet.custom.v1
   tuning: store.get('tuning', 'std'),
   a4: store.get('a4', 440),
   mode: store.get('mode', 'guitar'),
@@ -367,9 +493,32 @@ const state = {
 };
 
 const $ = id => document.getElementById(id);
-const tuning = () => TUNINGS.find(t => t.id === state.tuning) || TUNINGS[0];
+const tuning = () => TUNINGS.find(t => t.id === state.tuning) || state.custom.find(t => t.id === state.tuning) || TUNINGS[0];
 const noteName = (midi, sp) => SPELL[state.names][sp || 'n'][((midi % 12) + 12) % 12];
 const octave = midi => Math.floor(midi / 12) - 1;
+const noteFull = midi => noteName(midi, 'n') + octave(midi);
+const saveCustom = () => store.set('custom.v1', state.custom.map(({ id, name, m }) => ({ id, name, m })));
+function newId() {
+  const ids = new Set([...TUNINGS, ...state.custom].map(t => t.id));
+  let id;
+  do {
+    const r = new Uint32Array(2);
+    try { crypto.getRandomValues(r); } catch { r[0] = Math.random() * 2 ** 32; r[1] = Date.now(); }
+    id = 'c-' + r[0].toString(36) + r[1].toString(36);
+  } while (ids.has(id));
+  return id;
+}
+function selectTuning(id) {
+  state.tuning = id; store.set('tuning', id);
+  state.manual = -1; state.current = -1; state.done.clear();
+  renderTunings(); renderStrings();
+}
+let toastTimer = 0;
+function toast(text) {
+  const el = $('toast');
+  el.textContent = text; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+}
 const fmt = (x, d) => x.toFixed(d).replace('.', ',').replace('-', '−');
 
 // ---------------------------------------------------------------------------
@@ -411,28 +560,40 @@ function buildScale() {
 // ---------------------------------------------------------------------------
 // UI: tuning list and string buttons
 // ---------------------------------------------------------------------------
-function tuningLabel(t) { return `${t.name[state.names]} · ${t.m.map(m => noteName(m, t.sp)).join(' ')}`; }
+// Custom names come from the user or from a link: only ever set as text (textContent,
+// option.text, optgroup.label), never through innerHTML.
+function tuningLabel(t) {
+  if (typeof t.name === 'string') return `${t.name} · ${t.m.map(noteFull).join(' ')}`;
+  return `${t.name[state.names]} · ${t.m.map(m => noteName(m, t.sp)).join(' ')}`;
+}
 function renderTunings() {
-  $('tuning').innerHTML = TUNINGS.map(t => `<option value="${t.id}">${tuningLabel(t)}</option>`).join('');
-  $('tuning').value = tuning().id;
+  const sel = $('tuning');
+  sel.replaceChildren(...TUNINGS.map(t => new Option(tuningLabel(t), t.id)));
+  if (state.custom.length) {
+    const group = document.createElement('optgroup');
+    group.label = 'Eigene Stimmungen';
+    group.append(...state.custom.map(t => new Option(tuningLabel(t), t.id)));
+    sel.append(group);
+  }
+  sel.value = tuning().id;
+  renderCustomList();
 }
 function renderStrings() {
-  const t = tuning();
+  const t = tuning(), n = t.m.length;
+  $('strings').style.gridTemplateColumns = `repeat(${n},1fr)`;
+  $('strings').classList.toggle('many', n > 6);
   $('strings').innerHTML = t.m.map((m, i) =>
     `<button class="str${i === state.current ? ' active' : ''}${state.done.has(i) ? ' done' : ''}" data-i="${i}">
-       <span class="chk">✓</span><b>${noteName(m, t.sp)}</b><small>${6 - i}. Saite</small></button>`).join('');
+       <span class="chk">✓</span><b>${noteName(m, t.sp)}</b><small>${n - i}. Saite</small></button>`).join('');
   const manual = state.manual >= 0;
   $('autoBtn').hidden = !manual;
-  $('modeText').textContent = manual ? `${6 - state.manual}. Saite fest gewählt` : 'Saite wird automatisch erkannt';
+  $('modeText').textContent = manual ? `${n - state.manual}. Saite fest gewählt` : 'Saite wird automatisch erkannt';
 }
 function renderMode() {
   const chrom = state.mode === 'chromatic';
   $('tuningBox').hidden = chrom; $('stringsBox').hidden = chrom;
 }
-$('tuning').onchange = e => {
-  state.tuning = e.target.value; store.set('tuning', state.tuning);
-  state.manual = -1; state.current = -1; state.done.clear(); renderStrings();
-};
+$('tuning').onchange = e => selectTuning(e.target.value);
 $('strings').onclick = e => {
   const b = e.target.closest('.str'); if (!b) return;
   const i = +b.dataset.i;
@@ -461,6 +622,133 @@ $('a4Down').onclick = () => setA4(state.a4 - 1);
 $('a4Up').onclick = () => setA4(state.a4 + 1);
 $('segMode').onclick = e => { const v = e.target.dataset?.v; if (!v) return; state.mode = v; store.set('mode', v); syncSettings(); renderMode(); };
 $('segNames').onclick = e => { const v = e.target.dataset?.v; if (!v) return; state.names = v; store.set('names', v); syncSettings(); renderTunings(); renderStrings(); };
+
+// ---------------------------------------------------------------------------
+// Custom tunings: list (settings), editor, share link, import of a link
+// ---------------------------------------------------------------------------
+function renderCustomList() {
+  const box = $('customList');
+  if (!state.custom.length) {
+    const p = document.createElement('p'); p.className = 'cempty';
+    p.textContent = 'Noch keine. „Neue Stimmung“ startet als Kopie der gewählten.';
+    box.replaceChildren(p); return;
+  }
+  box.replaceChildren(...state.custom.map(t => {
+    const row = document.createElement('div'); row.className = 'citem'; row.dataset.id = t.id;
+    const lbl = document.createElement('span'); lbl.className = 'lbl'; lbl.textContent = tuningLabel(t);
+    const btn = (text, act) => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = text; b.dataset.act = act; return b; };
+    row.append(lbl, btn('Bearbeiten', 'edit'), btn('Teilen', 'share'), btn('Löschen', 'del'));
+    return row;
+  }));
+}
+$('customList').onclick = e => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const t = state.custom.find(c => c.id === b.closest('.citem').dataset.id); if (!t) return;
+  if (b.dataset.act === 'edit') openEditor(t);
+  else if (b.dataset.act === 'share') shareTuning(t);
+  else if (b.dataset.act === 'del') deleteTuning(t.id);
+};
+$('customNew').onclick = () => openEditor(null);
+
+function deleteTuning(id) {
+  state.custom = state.custom.filter(c => c.id !== id); saveCustom();
+  if (state.tuning === id) selectTuning('std'); else renderTunings();
+}
+
+// Editor: works on a copy (edit.m); entry 0 = string with the highest number.
+const edit = { id: null, m: [] };
+function openEditor(t) {
+  const base = t || tuning();
+  edit.id = t ? t.id : null;
+  edit.m = base.m.map(m => Math.min(TUNING_LIMITS.maxMidi, Math.max(TUNING_LIMITS.minMidi, m)));
+  const name = t ? t.name : `${typeof base.name === 'string' ? base.name : base.name[state.names]} (Kopie)`;
+  $('edTitle').textContent = t ? 'Stimmung bearbeiten' : 'Neue Stimmung';
+  $('edName').value = Array.from(name).slice(0, TUNING_LIMITS.maxName).join('');
+  $('edHint').textContent = '';
+  renderEditor(); openSheet('editor');
+}
+function noteOptions() {
+  const opts = [];
+  for (let m = TUNING_LIMITS.minMidi; m <= TUNING_LIMITS.maxMidi; m++) opts.push(new Option(noteFull(m), String(m)));
+  return opts;
+}
+function renderEditor() {
+  const n = edit.m.length;
+  $('edCount').textContent = n;
+  $('edLess').disabled = n <= TUNING_LIMITS.minStrings;
+  $('edMore').disabled = n >= TUNING_LIMITS.maxStrings;
+  $('edStrings').replaceChildren(...edit.m.map((m, i) => {
+    const row = document.createElement('div'); row.className = 'edrow';
+    const lbl = document.createElement('label'); lbl.textContent = `${n - i}. Saite`; lbl.htmlFor = `edNote${i}`;
+    const sel = document.createElement('select'); sel.id = `edNote${i}`; sel.dataset.i = i;
+    sel.append(...noteOptions()); sel.value = String(m);
+    row.append(lbl, sel);
+    return row;
+  }));
+}
+$('edStrings').onchange = e => {
+  const i = +e.target.dataset.i, v = +e.target.value;
+  if (Number.isInteger(i) && Number.isInteger(v)) edit.m[i] = Math.min(TUNING_LIMITS.maxMidi, Math.max(TUNING_LIMITS.minMidi, v));
+};
+// A new string becomes the new highest-numbered (usually lowest) string, a fourth below;
+// removing takes that string away again (6 → 7 strings: guitar → 7-string guitar).
+$('edLess').onclick = () => { if (edit.m.length > TUNING_LIMITS.minStrings) { edit.m.shift(); renderEditor(); } };
+$('edMore').onclick = () => {
+  if (edit.m.length >= TUNING_LIMITS.maxStrings) return;
+  edit.m.unshift(Math.max(TUNING_LIMITS.minMidi, edit.m[0] - 5)); renderEditor();
+};
+$('edSave').onclick = () => {
+  const t = checkTuning($('edName').value, edit.m);
+  if (!t) { $('edHint').textContent = `Bitte einen Namen mit 1 bis ${TUNING_LIMITS.maxName} Zeichen eingeben.`; return; }
+  const id = edit.id && state.custom.some(c => c.id === edit.id) ? edit.id : newId();
+  if (id === edit.id) state.custom = state.custom.map(c => c.id === id ? { id, ...t } : c);
+  else state.custom.push({ id, ...t });
+  saveCustom();
+  $('editor').classList.remove('open');
+  selectTuning(id);
+};
+
+/** Share link: address of this page (origin + path, no fixed host) + #stimmung=… */
+function shareLink(t) { return location.origin + location.pathname + '#stimmung=' + encodeTuning(t.name, t.m); }
+async function shareTuning(t) {
+  const url = shareLink(t);
+  if (navigator.share) {
+    try { await navigator.share({ title: `Stimmung ${t.name}`, url }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  try { await navigator.clipboard.writeText(url); toast('Link kopiert'); }
+  catch { toast('Kopieren nicht möglich'); }
+}
+
+// Import: #stimmung=… asks in a sheet above the start screen; the fragment is removed afterwards.
+let pending = null;
+function dropFragment() {
+  try { window.history.replaceState(null, '', location.pathname + location.search); } catch {}
+}
+function checkLink() {
+  const h = location.hash;
+  if (!h.startsWith('#stimmung=')) return;
+  const t = decodeTuning(h.slice('#stimmung='.length));
+  if (!t) { dropFragment(); toast('Ungültiger Link – Stimmung nicht übernommen'); return; }
+  pending = t;
+  $('impLabel').textContent = tuningLabel(t);
+  openSheet('import');
+}
+function answerImport(yes) {
+  const t = pending; pending = null;
+  $('import').classList.remove('open');
+  dropFragment();
+  if (!yes || !t) return;
+  const same = state.custom.find(c => c.name === t.name && c.m.join() === t.m.join());
+  const id = same ? same.id : newId();
+  if (!same) { state.custom.push({ id, ...t }); saveCustom(); }
+  selectTuning(id);
+  toast(`„${t.name}“ übernommen`);
+}
+$('impYes').onclick = () => answerImport(true);
+$('impNo').onclick = () => answerImport(false);
+$('import').addEventListener('click', e => { if (e.target === $('import')) answerImport(false); });
+window.addEventListener('hashchange', checkLink);
 
 // ---------------------------------------------------------------------------
 // Audio
@@ -545,7 +833,8 @@ function analyse() {
   if (now < muteUntil) return;
   analyser.getFloatTimeDomainData(raw);
   decimate();
-  const r = detectPitch(work, workRate, 50, 1100);
+  const [minHz, maxHz] = state.mode === 'chromatic' ? [50, 1100] : detectionRange(tuning().m, state.a4);
+  const r = detectPitch(work, workRate, minHz, maxHz);
   if (r.rms > MIN_RMS && r.clarity >= MIN_CLARITY && r.freq > 0) {
     // Median of recent readings; reset on a jump of more than a semitone.
     if (history.length && Math.abs(centsOff(r.freq, history[history.length - 1])) > 100) history.length = 0;
@@ -676,7 +965,7 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
 // ---------------------------------------------------------------------------
 // Init
 // ---------------------------------------------------------------------------
-applyTheme(); buildScale(); renderTunings(); renderStrings(); renderMode(); syncSettings();
+applyTheme(); buildScale(); renderTunings(); renderStrings(); renderMode(); syncSettings(); checkLink();
 </script>
 </body>
 </html>

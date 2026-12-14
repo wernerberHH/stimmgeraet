@@ -5,7 +5,7 @@
 // Outside the home network the server's address may hang instead of failing,
 // hence the timeout. CACHE changes with every build of the page, so a new
 // version replaces the old cache on the next start with network.
-const CACHE = 'stimmgeraet-0.3.0-05ad7632749b';
+const CACHE = 'stimmgeraet-0.4.0-593c7df6c8f5';
 const FILES = ['./', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'];
 const NETWORK_TIMEOUT_MS = 2500;
 

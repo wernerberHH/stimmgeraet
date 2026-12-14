@@ -1,6 +1,6 @@
 # Stimmgerät
 
-Gitarren-Stimmgerät als Web-App – läuft komplett im Browser, ohne Server und ohne Konto.
+Stimmgerät für Gitarre und andere Saiteninstrumente als Web-App – läuft komplett im Browser, ohne Server und ohne Konto.
 Nutzbar unter **https://stimmgeraet.werner.hamburg** (auf dem Handy „Zum Home-Bildschirm“ hinzufügen, danach auch offline).
 
 *Guitar tuner as a web app – runs entirely in the browser, no server, no account.*
@@ -8,6 +8,7 @@ Nutzbar unter **https://stimmgeraet.werner.hamburg** (auf dem Handy „Zum Home-
 - Mikrofon wird nur lokal im Browser ausgewertet, es wird nichts übertragen oder gespeichert.
 - Stimmungen: Standard, Drop D, Drop C♯, Drop C, Drop H, Double Drop D, Open E, Open C u. a.
 - Referenzton (Saitenklang) zum Mitstimmen.
+- Eigene Stimmungen für andere Saiteninstrumente (3–8 Saiten, C1–C6, z. B. Ukulele oder Kontrabass) anlegen und per Link teilen; gespeichert nur im eigenen Browser.
 
 ## Herkunft dieses Repos
 
